@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+.vista {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.vista > app-boton {
+  align-self: flex-start;
+}
+
+.contexto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.5rem;
+  padding: 1.25rem;
+  border-radius: var(--radio-md, 0.75rem);
+  background: var(--color-superficie, #fff);
+}
+
+.contexto__campos {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.contexto__rol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0 0.25rem 0.6rem;
+}
+
+.contexto__rol-etiqueta {
+  font-size: 0.8rem;
+  color: var(--color-texto-secundario, #667085);
+}
+
+@media (max-width: 720px) {
+  .contexto__campos {
+    grid-template-columns: 1fr;
+  }
+}

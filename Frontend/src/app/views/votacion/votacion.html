@@ -1,7 +1,42 @@
-<app-estado-vacio
-  icono="checks"
-  titulo="Votación · Herramienta 5"
-  descripcion="Vista en construcción: aquí los decisores votarán el consenso porcentual de cada categoría."
->
-  <app-boton variante="secundario" routerLink="/inicio">Volver al inicio</app-boton>
-</app-estado-vacio>
+<div class="vista">
+  <app-boton variante="fantasma" icono="arrow-left" routerLink="/inicio">Volver al inicio</app-boton>
+
+  <div class="contexto">
+    <div class="contexto__campos">
+      <app-campo-select
+        etiqueta="Proyecto"
+        [opciones]="opcionesProyecto()"
+        [valor]="idproy()"
+        (valorChange)="alProyecto($event)"
+      />
+      <app-campo-select
+        etiqueta="Tópico de votación"
+        [opciones]="opcionesTopico()"
+        [valor]="idtopico()"
+        [deshabilitado]="opcionesTopico().length === 0"
+        (valorChange)="alTopico($event)"
+      />
+    </div>
+    @if (rolActual(); as rol) {
+      <div class="contexto__rol">
+        <span class="contexto__rol-etiqueta">Tu rol</span>
+        <app-insignia [variante]="rol === 'FAC' ? 'primario' : 'info'">
+          {{ rol === 'FAC' ? 'Facilitador' : 'Decisor' }}
+        </app-insignia>
+      </div>
+    }
+  </div>
+
+  @if (cargando()) {
+    <p>Cargando…</p>
+  } @else {
+    <app-tablero-votacion
+      [categorias]="categorias()"
+      [resultados]="resultados()"
+      [puedeVotar]="puedeVotar()"
+      [guardando]="guardando()"
+      [miVoto]="miVoto"
+      (votar)="votar($event)"
+    />
+  }
+</div>

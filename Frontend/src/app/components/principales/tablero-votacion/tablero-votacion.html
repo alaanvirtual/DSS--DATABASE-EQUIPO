@@ -1,0 +1,66 @@
+<section class="tablero">
+  <header class="tablero__cabecera">
+    <h2 class="tablero__titulo">Votación</h2>
+    @if (guardando()) {
+      <span class="votacion__estado">Guardando…</span>
+    }
+  </header>
+
+  @if (categorias().length === 0) {
+    <p class="votacion__aviso">Este proyecto todavía no tiene categorías para votar.</p>
+  } @else {
+    @if (!puedeVotar()) {
+      <p class="votacion__aviso">Solo los decisores pueden votar en este tópico.</p>
+    }
+
+    <ul class="votacion__lista">
+      @for (cat of categorias(); track cat.id) {
+        <li class="votacion__fila">
+          <label class="votacion__nombre" [for]="'voto-' + cat.id">{{ cat.nombre }}</label>
+          <input
+            #control
+            class="votacion__control"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            [id]="'voto-' + cat.id"
+            [value]="miVoto()(cat.id)"
+            [disabled]="!puedeVotar() || guardando()"
+            (change)="votar.emit({ idcat: cat.id, valor: control.valueAsNumber })"
+          />
+          <span class="votacion__valor">{{ miVoto()(cat.id) }}</span>
+        </li>
+      }
+    </ul>
+
+    <h3 class="tablero__titulo votacion__subtitulo">Resultados</h3>
+    <table class="votacion__tabla">
+      <thead>
+        <tr>
+          <th class="votacion__col-pos">#</th>
+          <th>Categoría</th>
+          <th>Promedio</th>
+          <th class="votacion__col-total">Votos</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of resultados(); track r.categoria.id; let i = $index) {
+          <tr [class.votacion__ganador]="i === 0 && r.totalVotos > 0">
+            <td class="votacion__col-pos">{{ i + 1 }}</td>
+            <td>{{ r.categoria.nombre }}</td>
+            <td>
+              <div class="votacion__promedio">
+                <span class="votacion__barra">
+                  <span class="votacion__barra-relleno" [style.width.%]="r.promedio"></span>
+                </span>
+                <span class="votacion__numero">{{ r.promedio }}</span>
+              </div>
+            </td>
+            <td class="votacion__col-total">{{ r.totalVotos }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
