@@ -1,7 +1,381 @@
-<app-estado-vacio
-  icono="lightbulb"
-  titulo="Lluvia de ideas · Herramienta 2"
-  descripcion="Vista en construcción: aquí los decisores propondrán alternativas y criterios."
->
-  <app-boton variante="secundario" routerLink="/inicio">Volver al inicio</app-boton>
-</app-estado-vacio>
+<div class="lluvia">
+  <app-boton variante="fantasma" icono="arrow-left" routerLink="/inicio">Volver al inicio</app-boton>
+
+  <!-- Tarjeta 1: Encabezado, selector de proyecto, tópico y perfiles desde la BD -->
+  <section class="tarjeta">
+    <div class="tarjeta__cabecera">
+      <div>
+        <h1 class="tarjeta__titulo">Lluvia de Ideas (DSS)</h1>
+        <p class="tarjeta__subtitulo">
+          Herramienta 2 · Propuestas de alternativas y criterios conectadas a la base de datos
+        </p>
+      </div>
+
+      <div class="tarjeta__insignias">
+        @if (servicio.usuarioPerfilActivo(); as usuario) {
+          <app-insignia variante="neutro">
+            <app-icono nombre="user-circle" /> {{ usuario.nombre }}
+          </app-insignia>
+        }
+        @if (servicio.rolPerfilActivo(); as rol) {
+          <app-insignia [variante]="rol === 'FAC' ? 'primario' : 'info'">
+            {{ rol === 'FAC' ? 'Facilitador' : 'Decisor' }}
+          </app-insignia>
+        }
+      </div>
+    </div>
+
+    @if (servicio.cargando() && servicio.proyectos().length === 0) {
+      <div class="contexto-esqueleto" role="status" aria-busy="true">
+        <app-esqueleto alto="2.6rem" />
+        <app-esqueleto alto="2.6rem" />
+        <app-esqueleto alto="2.6rem" />
+      </div>
+    } @else {
+      <div class="selectores">
+        <app-campo-select
+          etiqueta="Proyecto"
+          [opciones]="servicio.opcionesProyectos()"
+          [valor]="servicio.idproy()"
+          [deshabilitado]="servicio.proyectos().length === 0"
+          (valorChange)="alProyecto($event)"
+        />
+
+        <app-campo-select
+          etiqueta="Tópico de lluvia de ideas"
+          [opciones]="servicio.opcionesTopicos()"
+          [valor]="servicio.idtopico()"
+          [deshabilitado]="servicio.opcionesTopicos().length === 0"
+          (valorChange)="alTopico($event)"
+        />
+
+        <app-campo-select
+          etiqueta="Perfil (Participando como)"
+          [opciones]="servicio.opcionesPerfiles()"
+          [valor]="servicio.idPerfilActivo()"
+          [deshabilitado]="servicio.opcionesPerfiles().length === 0"
+          (valorChange)="alPerfil($event)"
+        />
+
+        <div class="selectores__acciones">
+          <app-boton
+            [variante]="creandoProyecto() ? 'secundario' : 'primario'"
+            [icono]="creandoProyecto() ? 'x' : 'plus'"
+            (click)="alternarCrearProyecto()"
+          >
+            {{ creandoProyecto() ? 'Cancelar' : '+ Nuevo proyecto' }}
+          </app-boton>
+        </div>
+      </div>
+
+      @if (creandoProyecto()) {
+        <form class="nuevo-proyecto" (submit)="guardarNuevoProyecto($event)">
+          <div class="nuevo-proyecto__campos">
+            <app-campo-texto
+              etiqueta="Nombre del nuevo proyecto"
+              marcador="Ej. Sistema de Inventario"
+              [autoenfocar]="true"
+              [deshabilitado]="servicio.guardando()"
+              [(valor)]="nuevoProyectoNombre"
+            />
+            <app-campo-texto
+              etiqueta="Objetivo del proyecto (opcional)"
+              marcador="Ej. Seleccionar la mejor alternativa para el área"
+              [deshabilitado]="servicio.guardando()"
+              [(valor)]="nuevoProyectoObjetivo"
+            />
+          </div>
+          <div class="nuevo-proyecto__botones">
+            <app-boton
+              tipo="submit"
+              variante="primario"
+              icono="check"
+              [cargando]="servicio.guardando()"
+            >
+              Crear proyecto
+            </app-boton>
+          </div>
+        </form>
+      }
+
+      @if (servicio.perfilRequiereClave(); as usuarioClave) {
+        <form class="clave-perfil" (submit)="confirmarClavePerfil($event)">
+          <div class="clave-perfil__campo">
+            <app-campo-texto
+              tipo="password"
+              [etiqueta]="'Contraseña del perfil ' + usuarioClave.nombre"
+              marcador="Ingresa la contraseña de este usuario"
+              icono="lock-simple"
+              [deshabilitado]="servicio.guardando()"
+              [(valor)]="clavePerfil"
+            />
+          </div>
+          <app-boton
+            tipo="submit"
+            variante="primario"
+            icono="key"
+            [cargando]="servicio.guardando()"
+          >
+            Activar perfil
+          </app-boton>
+        </form>
+      }
+    }
+  </section>
+
+  @if (servicio.cargando()) {
+    <section class="tarjeta" role="status" aria-busy="true">
+      <span class="solo-lectores">Cargando ideas de la base de datos…</span>
+      <app-esqueleto alto="8rem" radio="var(--radio-s)" />
+      <app-esqueleto alto="14rem" radio="var(--radio-s)" />
+    </section>
+  } @else if (servicio.errorCarga(); as error) {
+    <app-estado-error
+      [icono]="error.icono"
+      [titulo]="error.titulo"
+      [descripcion]="error.descripcion"
+      [conAccion]="error.reintentable"
+      (reintentar)="servicio.reintentar()"
+    />
+  } @else if (!servicio.proyectoActual()) {
+    <section class="tarjeta">
+      <app-estado-vacio
+        icono="folder-open"
+        titulo="Sin proyectos disponibles"
+        descripcion="Crea un proyecto con el botón «+ Nuevo proyecto» para comenzar a registrar ideas."
+      />
+    </section>
+  } @else if (!servicio.topicoActual()) {
+    <section class="tarjeta">
+      <app-estado-vacio
+        icono="calendar-plus"
+        titulo="Sin tópico de lluvia de ideas en la agenda"
+        descripcion="Este proyecto aún no tiene una actividad con la herramienta Lluvia de Ideas en su agenda."
+      >
+        @if (servicio.rolPerfilActivo() === 'FAC') {
+          <form class="crear-topico-inline" (submit)="crearTopicoInicial($event)">
+            <app-campo-texto
+              etiqueta="Nombre del tópico"
+              marcador="definir ideas de alternativas"
+              [(valor)]="nuevoTopicoNombre"
+            />
+            <app-boton
+              tipo="submit"
+              variante="primario"
+              icono="plus"
+              [cargando]="servicio.guardando()"
+            >
+              Crear tópico en la agenda
+            </app-boton>
+          </form>
+        }
+      </app-estado-vacio>
+    </section>
+  } @else {
+    @let limite = servicio.resumenLimite();
+
+    <!-- Tarjeta 2: Formulario para guardar ID, Nombre y Objetivo + Control de límites (5 a 8 ideas) -->
+    <section class="tarjeta">
+      <div class="tarjeta__cabecera">
+        <div>
+          <h2 class="tarjeta__subencabezado">
+            Agregar idea a:
+            <span class="texto-primario">{{ servicio.proyectoActual()?.nombre }}</span>
+            <span class="texto-suave">· {{ servicio.topicoActual()?.topico }}</span>
+          </h2>
+          @if (servicio.usuarioPerfilActivo(); as autorActivo) {
+            <p class="tarjeta__nota-perfil">
+              Registrando como: <strong>{{ autorActivo.nombre }}</strong>
+              ({{ servicio.rolPerfilActivo() === 'FAC' ? 'Facilitador' : 'Decisor' }})
+            </p>
+          }
+        </div>
+
+        <div class="limite-contador">
+          <app-insignia
+            [variante]="
+              limite.estado === 'bajo-minimo'
+                ? 'aviso'
+                : limite.estado === 'maximo-alcanzado'
+                  ? 'primario'
+                  : 'exito'
+            "
+          >
+            {{ limite.total }} / {{ limite.maximo }} ideas (mín. {{ limite.minimo }} · máx.
+            {{ limite.maximo }})
+          </app-insignia>
+        </div>
+      </div>
+
+      <!-- Barra e indicador de límite de ideas (mínimo 5 y máximo 8) -->
+      <div
+        class="barra-limite"
+        [class.barra-limite--aviso]="limite.estado === 'bajo-minimo'"
+        [class.barra-limite--exito]="limite.estado === 'en-rango'"
+        [class.barra-limite--maximo]="limite.estado === 'maximo-alcanzado'"
+      >
+        <div class="barra-limite__encabezado">
+          <span class="barra-limite__mensaje">
+            <app-icono
+              [nombre]="
+                limite.estado === 'bajo-minimo'
+                  ? 'warning-circle'
+                  : limite.estado === 'maximo-alcanzado'
+                    ? 'lock-key'
+                    : 'check-circle'
+              "
+            />
+            {{ limite.mensaje }}
+          </span>
+          <span class="barra-limite__rango">Mínimo: 5 · Máximo: 8</span>
+        </div>
+        <div class="barra-limite__pista" aria-hidden="true">
+          <div class="barra-limite__relleno" [style.width.%]="limite.porcentaje"></div>
+        </div>
+      </div>
+
+      @if (!servicio.perfilPuedeProponer()) {
+        <p class="aviso-rol" role="status">
+          <app-icono nombre="info" />
+          <span>
+            Este tópico está asignado al rol <strong>{{ servicio.topicoActual()?.rol }}</strong>.
+            Selecciona un perfil con ese rol en <strong>«Perfil (Participando como)»</strong> para
+            registrar nuevas ideas.
+          </span>
+        </p>
+      }
+
+      <form class="formulario-idea" (submit)="agregarIdea($event)">
+        <div class="formulario-idea__id">
+          <app-campo-texto
+            etiqueta="ID"
+            [marcador]="'Ej. ' + servicio.codigoSugerido()"
+            [deshabilitado]="!limite.puedeAgregar || !servicio.perfilPuedeProponer() || servicio.guardando()"
+            [(valor)]="idIdea"
+          />
+        </div>
+
+        <div class="formulario-idea__nombre">
+          <app-campo-texto
+            etiqueta="Nombre de la idea"
+            marcador="Escribe la idea..."
+            [deshabilitado]="!limite.puedeAgregar || !servicio.perfilPuedeProponer() || servicio.guardando()"
+            [(valor)]="nombreIdea"
+          />
+        </div>
+
+        <div class="formulario-idea__objetivo">
+          <app-campo-texto
+            etiqueta="Objetivo / Descripción (BD)"
+            marcador="Describe el objetivo de la idea (opcional)..."
+            [longitudMaxima]="1000"
+            [deshabilitado]="!limite.puedeAgregar || !servicio.perfilPuedeProponer() || servicio.guardando()"
+            [(valor)]="objetivoIdea"
+          />
+        </div>
+
+        <div class="formulario-idea__boton">
+          <app-boton
+            tipo="submit"
+            variante="primario"
+            icono="floppy-disk"
+            [bloque]="true"
+            [cargando]="servicio.guardando()"
+            [deshabilitado]="!limite.puedeAgregar || !servicio.perfilPuedeProponer()"
+          >
+            Guardar idea
+          </app-boton>
+        </div>
+      </form>
+
+      @if (servicio.errorFormulario(); as mensajeError) {
+        <p class="error-formulario" role="alert">
+          <app-icono nombre="warning-circle" />
+          <span>{{ mensajeError }}</span>
+        </p>
+      }
+    </section>
+
+    <!-- Tarjeta 3: Escoger idea y Tabla de ideas guardadas en la BD -->
+    <section class="tarjeta">
+      <div class="tarjeta__cabecera tarjeta__cabecera--tabla">
+        <div class="titulo-tabla">
+          <h2 class="tarjeta__subencabezado">
+            Ideas guardadas ({{ servicio.ideasVisibles().length }})
+          </h2>
+          @if (servicio.ideasEscogidas().length > 0) {
+            <app-insignia variante="primario">
+              {{ servicio.ideasEscogidas().length }}
+              {{ servicio.ideasEscogidas().length === 1 ? 'idea escogida' : 'ideas escogidas' }}
+            </app-insignia>
+          }
+        </div>
+
+        <div class="herramientas-tabla">
+          <app-campo-select
+            etiqueta="Escoger idea de la lista"
+            marcador="Selecciona una idea…"
+            [opciones]="servicio.opcionesEscogerIdea()"
+            [valor]="ideaEscogidaSelector()"
+            [deshabilitado]="servicio.ideasDetalladas().length === 0"
+            (valorChange)="alEscogerDesdeSelector($event)"
+          />
+
+          <app-campo-select
+            etiqueta="Filtrar por perfil"
+            [opciones]="servicio.opcionesFiltroPerfil()"
+            [valor]="servicio.filtroPerfil() ?? 0"
+            (valorChange)="alFiltroPerfil($event)"
+          />
+        </div>
+      </div>
+
+      @if (servicio.ideasEscogidas().length > 0) {
+        <div class="panel-escogidas">
+          <div class="panel-escogidas__cabecera">
+            <span class="panel-escogidas__titulo">
+              <app-icono nombre="check-circle" [relleno]="true" />
+              Ideas escogidas ({{ servicio.ideasEscogidas().length }})
+            </span>
+            <app-boton
+              variante="fantasma"
+              icono="x"
+              (click)="servicio.limpiarIdeasEscogidas()"
+            >
+              Limpiar selección
+            </app-boton>
+          </div>
+          <ul class="panel-escogidas__lista">
+            @for (escogida of servicio.ideasEscogidas(); track claveIdea(escogida)) {
+              <li class="chip-idea">
+                <span class="chip-idea__id">{{ formatearIdIdea(escogida.id) }}</span>
+                <span class="chip-idea__nombre">{{ escogida.nombre }}</span>
+                <span class="chip-idea__autor">({{ escogida.autor }})</span>
+                <button
+                  type="button"
+                  class="chip-idea__quitar"
+                  [attr.aria-label]="'Quitar selección de ' + escogida.nombre"
+                  (click)="servicio.alternarSeleccionIdea(escogida)"
+                >
+                  <app-icono nombre="x" />
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <app-lista-ideas
+        [ideas]="servicio.ideasVisibles()"
+        [seleccionadas]="servicio.seleccionadas()"
+        [idUsuarioActivo]="servicio.idPerfilActivo()"
+        [puedeEditar]="true"
+        [puedeEliminar]="limite.puedeEliminar"
+        [guardando]="servicio.guardando()"
+        (escoger)="servicio.alternarSeleccionIdea($event)"
+        (editar)="editarIdea($event)"
+        (eliminar)="eliminarIdea($event)"
+      />
+    </section>
+  }
+</div>

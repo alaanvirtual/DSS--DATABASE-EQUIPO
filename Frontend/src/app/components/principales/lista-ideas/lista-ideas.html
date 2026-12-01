@@ -1,0 +1,158 @@
+@if (ideas().length === 0) {
+  <app-estado-vacio
+    icono="lightbulb"
+    titulo="No hay ideas registradas"
+    descripcion="No hay ideas registradas para este tópico o filtro de perfil."
+  />
+} @else {
+  <div class="lista-ideas">
+    @if (errorEdicion(); as mensajeError) {
+      <p class="lista-ideas__error" role="alert">
+        <app-icono nombre="warning-circle" />
+        <span>{{ mensajeError }}</span>
+      </p>
+    }
+
+    <div class="lista-ideas__contenedor-tabla">
+      <table class="lista-ideas__tabla">
+        <thead>
+          <tr>
+            <th class="lista-ideas__col-escoger">Escoger</th>
+            <th class="lista-ideas__col-id">ID</th>
+            <th>Nombre de la idea y objetivo</th>
+            <th class="lista-ideas__col-perfil">Perfil</th>
+            <th class="lista-ideas__col-acciones">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (idea of ideas(); track claveIdea(idea)) {
+            @let editando = estaEditando(idea);
+            @let escogida = estaSeleccionada(idea);
+            <tr
+              class="lista-ideas__fila"
+              [class.lista-ideas__fila--escogida]="escogida"
+              [class.lista-ideas__fila--propia]="idea.idusuario === idUsuarioActivo()"
+            >
+              <td class="lista-ideas__celda lista-ideas__celda--escoger">
+                <button
+                  type="button"
+                  class="lista-ideas__btn-escoger"
+                  [class.lista-ideas__btn-escoger--activo]="escogida"
+                  [attr.aria-pressed]="escogida"
+                  [attr.aria-label]="(escogida ? 'Quitar selección de ' : 'Escoger idea ') + idea.nombre"
+                  (click)="escoger.emit(idea)"
+                >
+                  <app-icono [nombre]="escogida ? 'check-square' : 'square'" [relleno]="escogida" />
+                  <span>{{ escogida ? 'Escogida' : 'Escoger' }}</span>
+                </button>
+              </td>
+
+              <td class="lista-ideas__celda">
+                @if (editando) {
+                  <input
+                    type="text"
+                    class="lista-ideas__input lista-ideas__input--mono"
+                    [value]="nuevoId()"
+                    (input)="cambiarNuevoId($event)"
+                    (keydown.enter)="guardarEdicion(idea)"
+                    (keydown.escape)="cancelarEdicion()"
+                    aria-label="Editar ID de la idea"
+                  />
+                } @else {
+                  <span class="lista-ideas__codigo">{{ formatearIdIdea(idea.id) }}</span>
+                }
+              </td>
+
+              <td class="lista-ideas__celda">
+                @if (editando) {
+                  <div class="lista-ideas__campos-edicion">
+                    <input
+                      type="text"
+                      class="lista-ideas__input"
+                      [value]="nuevoNombre()"
+                      placeholder="Nombre de la idea"
+                      (input)="cambiarNuevoNombre($event)"
+                      (keydown.enter)="guardarEdicion(idea)"
+                      (keydown.escape)="cancelarEdicion()"
+                      aria-label="Editar nombre de la idea"
+                    />
+                    <input
+                      type="text"
+                      class="lista-ideas__input lista-ideas__input--secundario"
+                      [value]="nuevoObjetivo()"
+                      placeholder="Objetivo o descripción (opcional)"
+                      (input)="cambiarNuevoObjetivo($event)"
+                      (keydown.enter)="guardarEdicion(idea)"
+                      (keydown.escape)="cancelarEdicion()"
+                      aria-label="Editar objetivo de la idea"
+                    />
+                  </div>
+                } @else {
+                  <div class="lista-ideas__contenido-idea">
+                    <span class="lista-ideas__nombre">{{ idea.nombre }}</span>
+                    @if (idea.objetivo) {
+                      <span class="lista-ideas__objetivo">{{ idea.objetivo }}</span>
+                    }
+                  </div>
+                }
+              </td>
+
+              <td class="lista-ideas__celda">
+                <div class="lista-ideas__autor">
+                  <span class="lista-ideas__autor-nombre">{{ idea.autor }}</span>
+                  @if (idea.rolAutor) {
+                    <app-insignia [variante]="idea.rolAutor === 'FAC' ? 'primario' : 'info'">
+                      {{ idea.rolAutor }}
+                    </app-insignia>
+                  }
+                </div>
+              </td>
+
+              <td class="lista-ideas__celda lista-ideas__celda--acciones">
+                @if (editando) {
+                  <div class="lista-ideas__acciones">
+                    <app-boton
+                      variante="primario"
+                      icono="check"
+                      [deshabilitado]="guardando()"
+                      (click)="guardarEdicion(idea)"
+                    >
+                      Guardar
+                    </app-boton>
+                    <app-boton
+                      variante="secundario"
+                      icono="x"
+                      [deshabilitado]="guardando()"
+                      (click)="cancelarEdicion()"
+                    >
+                      Cancelar
+                    </app-boton>
+                  </div>
+                } @else {
+                  <div class="lista-ideas__acciones">
+                    <app-boton
+                      variante="secundario"
+                      icono="pencil-simple"
+                      [deshabilitado]="!puedeEditar() || guardando()"
+                      (click)="iniciarEdicion(idea)"
+                    >
+                      Editar
+                    </app-boton>
+                    <app-boton
+                      variante="peligro"
+                      icono="trash"
+                      [deshabilitado]="!puedeEditar() || guardando()"
+                      (click)="eliminar.emit(idea)"
+                    >
+                      Eliminar
+                    </app-boton>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

@@ -1,0 +1,206 @@
+:host {
+  display: block;
+}
+
+.lista-ideas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.lista-ideas__error {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: var(--radio-s);
+  background: var(--color-acento-suave);
+  color: var(--color-acento-oscuro);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.lista-ideas__contenedor-tabla {
+  overflow-x: auto;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-s);
+}
+
+.lista-ideas__tabla {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.lista-ideas__tabla thead tr {
+  background: var(--color-fondo);
+  border-bottom: 1px solid var(--color-borde);
+  color: var(--color-texto-suave);
+}
+
+.lista-ideas__tabla th {
+  padding: 0.7rem 1rem;
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.lista-ideas__col-escoger {
+  width: 8.5rem;
+}
+
+.lista-ideas__col-id {
+  width: 7.5rem;
+}
+
+.lista-ideas__col-perfil {
+  width: 11rem;
+}
+
+.lista-ideas__col-acciones {
+  width: 13.5rem;
+  text-align: right;
+}
+
+.lista-ideas__fila {
+  border-bottom: 1px solid var(--color-borde);
+  transition: background-color 0.15s ease;
+}
+
+.lista-ideas__fila:last-child {
+  border-bottom: none;
+}
+
+.lista-ideas__fila:hover {
+  background: var(--color-fondo);
+}
+
+.lista-ideas__fila--escogida {
+  background: var(--color-primario-suave);
+}
+
+.lista-ideas__fila--escogida:hover {
+  background: var(--color-primario-suave);
+}
+
+.lista-ideas__celda {
+  padding: 0.75rem 1rem;
+  vertical-align: middle;
+}
+
+.lista-ideas__celda--acciones {
+  text-align: right;
+}
+
+.lista-ideas__btn-escoger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-s);
+  background: var(--color-superficie);
+  color: var(--color-texto-suave);
+  font-family: var(--fuente);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.lista-ideas__btn-escoger:hover {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+.lista-ideas__btn-escoger--activo {
+  border-color: var(--color-primario);
+  background: var(--color-primario);
+  color: var(--color-texto-inverso);
+}
+
+.lista-ideas__btn-escoger--activo:hover {
+  background: var(--color-primario-oscuro);
+  color: var(--color-texto-inverso);
+}
+
+.lista-ideas__codigo {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radio-s);
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.lista-ideas__contenido-idea {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.lista-ideas__nombre {
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.lista-ideas__objetivo {
+  font-size: 0.82rem;
+  color: var(--color-texto-suave);
+}
+
+.lista-ideas__autor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  flex-wrap: wrap;
+}
+
+.lista-ideas__autor-nombre {
+  font-weight: 500;
+  color: var(--color-texto);
+}
+
+.lista-ideas__campos-edicion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.lista-ideas__input {
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-s);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font-family: var(--fuente);
+  font-size: 0.875rem;
+}
+
+.lista-ideas__input:focus {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 1px;
+  border-color: var(--color-primario);
+}
+
+.lista-ideas__input--mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.lista-ideas__input--secundario {
+  font-size: 0.82rem;
+}
+
+.lista-ideas__acciones {
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+  flex-wrap: wrap;
+}
